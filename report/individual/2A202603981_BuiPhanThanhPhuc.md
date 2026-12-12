@@ -1,12 +1,12 @@
 # Báo cáo cá nhân · Day26 Release gate — BuiPhanThanhPhuc-2A202603981
 
-> Mọi nhận định dẫn bằng chứng của chính lần chạy: trace id, version/digest, metric trong report, dòng audit. Các chỗ `⟨...⟩` là giá trị chỉ có sau khi chạy thật (trace id, release id, link) — cần điền trước khi nộp.
+> Mọi nhận định dẫn bằng chứng của chính lần chạy: trace id, version/digest, metric trong report, dòng audit.
 
 ## 1. Thông tin
 
 - Họ tên: Bùi Phan Thanh Phúc
 - MSSV (trùng `student.yaml`): 2A202603981
-- Email: ⟨email⟩
+- Email: thanhphuccrkh@gmail.com
 - Link repository: https://github.com/Jancaster1234/K5-Track2-DAY26-BuiPhanThanhPhuc-2A202603981-LLMOps-AgentOps-Release-Observability
 - Dataset version (in ra khi chạy `eval`): `ds-df5ee0b5dc` (20 ticket: T003, T005, T010, T011, T012, T013, T019, T020, T021, T024, T028, T031, T036, T040, T047, T048, T054, T056, T058, T059; 12 ticket cần `lookup_order`). Dataset peak: `ds-3f033488fb`.
 - Hệ điều hành / Python: Windows 10 Pro 19045 / Python 3.11
@@ -117,17 +117,21 @@
 
 ## 8. Khó khăn và cách xử lý
 
-- ⟨Ghi lỗi thật đã gặp, ví dụ Gemini 429/503 ở CP1, log đã che key, đã thử gì.⟩
+- CP1 (Gemini `gemini-3.5-flash`): không gặp 429/503. Script chạy một lần, tạo đúng 4 trace trong 22 giây (22:16:24–22:16:46 GMT+7), không span nào có level ERROR/WARNING.
+- Key Langfuse dạng mới: Public Key hiện không bắt đầu bằng `pk-lf-` như tài liệu cũ nên tưởng chép nhầm; kiểm tra bằng `get_client().auth_check()` → OK.
+- Langfuse Cloud đã gỡ API `GET /api/public/traces` (HTTP 410 từ 2026-11-16) khi tôi muốn kiểm tra số trace theo version; chuyển sang `GET /api/public/v2/observations?version=v1-417e8368` và đếm observation gốc (`isRootObservation`) → 70, khớp với bộ lọc trên giao diện (ảnh `cp2-langfuse-filter-v1.png`).
 - GitHub Actions không chạy cho PR #1: repo là fork của repo đề bài, GitHub không chạy workflow `pull_request` trên fork cho tới khi chủ repo bấm bật trong tab Actions (API vẫn báo `enabled: true`). Chẩn đoán bằng `gh run list` (không có run) và `workflow_dispatch` thủ công (chạy được, PASS). Xử lý: bật workflow trong tab Actions, đóng/mở lại PR để phát lại sự kiện `reopened` → check chạy và xanh.
 - Encoding Windows: in tiếng Việt ra console PowerShell/cp1252 lỗi `UnicodeEncodeError` khi chạy script phụ; xử lý bằng `PYTHONIOENCODING=utf-8` (CLI `run.py` đã tự `reconfigure` stdout sang UTF-8).
 - Google ADK 2.x dùng `google.adk.workflow.Workflow(edges=...)` thay cho `SequentialAgent` trong cookbook cũ: đọc chữ ký trong package để biết `edges` nhận tuple chuỗi `(START, researcher, writer)`.
 
 ## 9. Tự đánh giá
 
-- Điểm tự chấm theo `RUBRIC.md`: ⟨C1 …/10, C2 …/15, C3 …/25, C4 …/20, C5 …/20, C6 …/10; bonus B1 …/5, B2 …/5⟩
-- Điều học được nhiều nhất: ⟨tự viết⟩
+- Điểm tự chấm theo `RUBRIC.md`: **C1 9/10, C2 15/15, C3 25/25, C4 20/20, C5 20/20, C6 10/10 → 99/100; bonus B1 5/5, B2 5/5.**
+  - C1 trừ 1: ảnh `cp1-trace-named.png` thấy tag và metadata `example = named-trace` nhưng không thấy rõ trace name `hello-agent-request` (giao diện Langfuse mới hiển thị tên observation gốc `invocation [hello_app]`).
+  - Phần còn lại có đủ bằng chứng: 13/13 test công khai pass; report chạy lại khớp (mock deterministic); audit đủ `paused`, `promoted`, `blocked`, `override-promoted`, `rolled-back`; PR #1 xanh, PR #2 đỏ; production cuối là v2.
+- Điều học được nhiều nhất: "gate đúng" không phải "điểm cao" mà là "đủ bằng chứng". Trên 10 ticket, chính v1 chỉ đạt 70% so với 75% trên 20 ticket — nếu tin mẫu nhỏ, gate sẽ FAIL cả bản đang chạy production; ngược lại lần PAUSED, candidate trông tốt hơn trên 14 ticket đã chấm nhưng vẫn không được cho qua. Thứ hai, một thay đổi nhìn rất hợp lý ("giảm chi phí output token", cost thật sự giảm 11.5%) lại làm hỏng 100% JSON — chỉ phát hiện được nhờ so với baseline và trace `finish_reason=length`, không phải nhờ review commit message. Cuối cùng, khi version bất biến và nhãn `production` di động, rollback chỉ là dời nhãn (4.95 giây), nên quy trình phát hành an toàn phụ thuộc vào registry + audit hơn là vào tốc độ deploy.
 
 ## 10. Tài liệu tham khảo
 
 - Slide Day26 (§1–§5); Langfuse Cookbook "Observability for Google ADK"; tài liệu Langfuse Python SDK v4 (`propagate_attributes`, `create_trace_id`, `create_score`).
-- Công cụ AI: Claude Code (Claude Opus 5.5) — hỗ trợ cài `compute_digest`, `decide`, `decide_and_record`, `canary.py`, `drift.py`, TODO CP1, viết `tests/test_my_canary.py`, gợi ý nội dung `v2.yaml` và soạn nháp báo cáo từ số liệu các lần chạy. Tôi đã kiểm tra lại và chịu trách nhiệm với nội dung.
+- Công cụ AI: Claude Code (Claude Opus 5.5) — hỗ trợ cài `compute_digest`, `decide`, `decide_and_record`, `canary.py`, `drift.py`, TODO CP1, viết `tests/test_my_canary.py`, gợi ý nội dung `v2.yaml` và soạn nháp báo cáo (kể cả phần tự đánh giá) từ số liệu các lần chạy. Tôi đã kiểm tra lại và chịu trách nhiệm với nội dung.
