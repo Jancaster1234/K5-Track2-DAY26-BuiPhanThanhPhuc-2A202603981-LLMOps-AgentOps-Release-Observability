@@ -61,7 +61,7 @@
   1. **Luật escalate tường minh** (nhắm vào điểm yếu CP2): escalate = true **khi** ticket là P1 (khách VIP/doanh nghiệp, giá trị ≥ 10.000.000 đồng, hoặc dọa truyền thông), còn lại false. Luật dựa trên quan sát dữ liệu: T003 (VIP), T012 (dọa báo chí) đều P1 + escalate.
   2. **Luật P1/P2/P3** (field yếu thứ hai, 70%).
   3. Định nghĩa 5 category và 2 ví dụ input → JSON.
-- Metric v1 → v2 (cùng dataset `ds-df5ee0b5dc`, report lần promote `⟨submission/reports/rel-…-candidate.json⟩`):
+- Metric v1 → v2 (cùng dataset `ds-df5ee0b5dc`, report lần promote `submission/reports/rel-e76def7f2e-candidate.json`):
 
 | Metric | v1 | v2 |
 |---|---|---|
@@ -72,9 +72,10 @@
 | cost / item | $0.000065 | $0.000113 |
 
 - Đánh đổi: prompt dài hơn → thêm input token. `cost_ratio = 1.74` (giới hạn 2.0, còn dư 0.26) và `p95_latency_ratio = 1.12` (giới hạn 1.3). Cost tăng 74% là đáng kể theo tỉ lệ nhưng tuyệt đối chỉ +$0.000048/ticket; không đổi model sang `logix-pro` vì giá ~16 lần và chậm hơn nhiều, chắc chắn vượt `cost_ratio_max`. Nếu thêm ví dụ nữa sẽ tiến sát ngưỡng cost 2.0, nên giữ 2 ví dụ.
-- Release `paused` (judge-timeout 0.3): ⟨release id⟩ → INCONCLUSIVE, `judge_coverage = 0.700 < 0.9` ở cả baseline và candidate, production giữ v1. Release `promoted`: ⟨release id⟩ → PASS, production → v2. Evidence: ⟨đường dẫn trong audit⟩.
+- Release `paused` (`--judge-timeout 0.3`): **`rel-9317551fcd`** → INCONCLUSIVE, `judge_coverage = 0.700 < 0.9` ở cả baseline và candidate, production giữ v1. Đáng chú ý: trên 14 ticket đã chấm, candidate trông tốt hơn (90.5% vs 76.2%) nhưng gate vẫn không cho qua — 6 ticket chưa chấm có thể là ticket sai. Evidence: `submission/reports/rel-9317551fcd-{baseline,candidate,gate}.json`.
+- Release `promoted`: **`rel-e76def7f2e`** → PASS, production → v2. Evidence: `submission/reports/rel-e76def7f2e-{baseline,candidate,gate}.json`.
 - Link PR có check `eval-gate` xanh: ⟨link PR⟩ (`submission/evidence/cp4-pr-green.png`)
-- So sánh trace v1 và v2 trên cùng ticket (`submission/evidence/cp4-trace-v1-vs-v2.png`): **T036** — v1 `6add376fcb2a852e552fe4fc75a33d20` trả `escalate: true` (sai), v2 ⟨trace id⟩ trả `escalate: false` (đúng), `field_accuracy` 0.67 → 1.0. **T003** (khách VIP) — v1 `04f250a2c20385ed7351a05c415251c5` trả `priority: P3`, v2 trả `P1`.
+- So sánh trace v1 và v2 trên cùng ticket (`submission/evidence/cp4-trace-v1-vs-v2.png`): **T036** — v1 `6add376fcb2a852e552fe4fc75a33d20` trả `escalate: true` (sai), v2 `c46c9af4374e57f321dd8110a59d1fc2` trả `escalate: false` (đúng), `field_accuracy` 0.67 → 1.0. **T003** (khách VIP) — v1 `04f250a2c20385ed7351a05c415251c5` trả `priority: P3`, v2 `b9add132974dbc2219ea680058926c8c` trả `P1`. (Lọc Langfuse: version `v1-417e8368` vs `cand-4196d2e5`.)
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
