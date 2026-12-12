@@ -18,6 +18,15 @@
       "commit_message": "v2: thêm luật escalate (VIP, >=10tr, dọa truyền thông) + luật P1/P2/P3 + định nghĩa category + ví dụ; giữ model logix-mini, temperature 0.2, max_tokens 256, tool lookup_order(order_id)",
       "created_at": "2026-12-12T15:29:52+00:00",
       "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:e5de9995e37b1166",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Giảm chi phí output token theo yêu cầu tài chính",
+      "created_at": "2026-12-12T15:43:35+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
@@ -37,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T15:30:01+00:00",
       "reason": "promoted rel-e76def7f2e (gate PASS)"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T15:43:45+00:00",
+      "reason": "override-promoted rel-82ea92f84c (gate FAIL) override=emergency-promotion-v1 ticket=INC-2612: Sales yêu cầu phát hành ngay tối nay để giảm chi phí output token; gate FAIL đã được ghi nhận, chấp nhận rủi ro và theo dõi production sát"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T15:43:57+00:00",
+      "reason": "rollback: Hotfix v3 (max_tokens=40) cắt output, JSON hỏng 100%, score 0% trên production (INC-2612)"
     }
   ]
 }

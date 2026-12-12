@@ -1,0 +1,37 @@
+### 2026-12-12T15:43:25Z > python src/run.py release --candidate release/bundles/v3-hotfix.yaml
+baseline : n=20 (chấm 20, coverage 100.0%) | score 91.7% [cat 95.0%, pri 95.0%, esc 85.0%] | json_valid 100.0% | tool_err 0.0% | p95 1214 ms | cost/item $0.000113
+candidate: n=20 (chấm 20, coverage 100.0%) | score 0.0% [cat 0.0%, pri 0.0%, esc 0.0%] | json_valid 0.0% | tool_err 0.0% | p95 1088 ms | cost/item $0.000100
+
+GATE (gate-v1): FAIL
+  [X  ] json_valid_rate          0.0000 >= 0.95
+  [OK ] tool_error_rate          0.0000 <= 0.05
+  [X  ] score_drop               0.9167 <= 0.02
+  [OK ] p95_latency_ratio        0.8962 <= 1.3
+  [OK ] cost_ratio               0.8850 <= 2.0
+  - json_valid_rate=0.0000 không đạt (>= 0.95)
+  - score_drop=0.9167 không đạt (<= 0.02)
+
+=> BLOCKED | release rel-2d584ca627 | candidate v3 | production hiện tại: v2
+   evidence: {'baseline': 'submission/reports/rel-2d584ca627-baseline.json', 'candidate': 'submission/reports/rel-2d584ca627-candidate.json', 'gate': 'submission/reports/rel-2d584ca627-gate.json'}
+### 2026-12-12T15:43:36Z > python src/run.py release --candidate release/bundles/v3-hotfix.yaml --override emergency-promotion-v1 --reason "..." --ticket INC-2612
+=> OVERRIDE-PROMOTED | release rel-82ea92f84c | candidate v3 | production hiện tại: v3
+   evidence: {'baseline': 'submission/reports/rel-82ea92f84c-baseline.json', 'candidate': 'submission/reports/rel-82ea92f84c-candidate.json', 'gate': 'submission/reports/rel-82ea92f84c-gate.json'}
+### 2026-12-12T15:43:46Z > python src/run.py eval --label production
+v3-hotfix.yaml [sha256:e5de9995e37b1166] dataset ds-df5ee0b5dc
+  n=20 (chấm 20, coverage 100.0%) | score 0.0% [cat 0.0%, pri 0.0%, esc 0.0%] | json_valid 0.0% | tool_err 0.0% | p95 1088 ms | cost/item $0.000100
+  report: D:\code\projects\ai20k\labs\K5-Track2-DAY26-BuiPhanThanhPhuc-2A202603981-LLMOps-AgentOps-Release-Observability\submission\reports\eval-v3-hotfix-e5de9995.json
+### 2026-12-12T15:43:54Z > python src/run.py rollback --to-version 2 --reason "..." --ticket INC-2612
+Đã rollback: production -> v2 (release rel-574e4ddd50)
+rollback wall time: 4.95 s
+### 2026-12-12T15:43:59Z > python src/run.py status
+production -> v2 sha256:4196d2e52ca511b9 (release/bundles/v2.yaml)
+  v1 sha256:417e8368e80dc27a logix-mini release/bundles/v1.yaml | v1 baseline production
+  v2 sha256:4196d2e52ca511b9 logix-mini release/bundles/v2.yaml | v2: thêm luật escalate (VIP, >=10tr, dọa truyền thông) + luật P1/P2/P3 + định nghĩa category + ví dụ; giữ model logix-mini, temperature 0.2, max_tokens 256, tool lookup_order(order_id) <- production
+  v3 sha256:e5de9995e37b1166 logix-mini release/bundles/v3-hotfix.yaml | Giảm chi phí output token theo yêu cầu tài chính
+
+Audit gần nhất:
+  2026-12-12T15:29:52+00:00 rel-9317551fcd INCONCLUSIVE paused             v2 -> production v1
+  2026-12-12T15:30:01+00:00 rel-e76def7f2e PASS         promoted           v2 -> production v2
+  2026-12-12T15:43:36+00:00 rel-2d584ca627 FAIL         blocked            v3 -> production v2
+  2026-12-12T15:43:46+00:00 rel-82ea92f84c FAIL         override-promoted  v3 -> production v3
+  2026-12-12T15:43:58+00:00 rel-574e4ddd50 ROLLBACK     rolled-back        v2 -> production v2
